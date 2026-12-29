@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.webmanifest">
+<title>আমার হিসাব</title>
+<style>
+:root{--green:#166534;--green2:#dcfce7;--red:#b91c1c;--bg:#f4f7f5;--card:#fff;--ink:#17231b;--muted:#66736a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(135deg,#14532d,#15803d);color:white;padding:22px 18px 25px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:24px}header p{margin:5px 0 0;color:#dcfce7;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-8px}
+.card{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 3px 14px #1833220c}
+.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:21px;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
+.wide{grid-column:1/-1}.section{font-weight:750;margin:20px 2px 10px;font-size:16px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{border:0;border-radius:12px;padding:12px 10px;font:inherit;font-weight:700;cursor:pointer}
+.action{background:#fff;color:var(--green);box-shadow:0 2px 9px #1833220d}
+.action span{display:block;font-size:21px;margin-bottom:3px}
+form{display:grid;gap:10px}
+label{font-size:13px;color:var(--muted);display:grid;gap:5px}
+input,select{width:100%;padding:12px;border:1px solid #d7e0d9;border-radius:10px;background:white;font:inherit;color:var(--ink)}
+.primary{background:var(--green);color:white}.secondary{background:#e8eee9;color:#24432e}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #edf1ed}
+.tx:last-child{border-bottom:0}.tx b{font-size:14px}.tx small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.tx .amt{text-align:right;font-weight:750;white-space:nowrap}.empty{color:var(--muted);text-align:center;padding:20px 5px;font-size:14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{font-size:12px;padding:9px 11px}
+.hidden{display:none!important}.note{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}.wide{grid-column:span 4}.metric strong{font-size:24px}}
+</style>
+</head>
+<body>
+<header><h1>আমার হিসাব 💰</h1><p>আব্বুর পাঠানো টাকা ও দৈনন্দিন আয়-ব্যয়ের হিসাব</p></header>
+<main>
+  <div class="grid">
+    <div class="card metric"><small>মোট টাকা পাওয়া</small><strong id="received">৳০</strong></div>
+    <div class="card metric"><small>মোট খরচ</small><strong id="spent" class="red">৳০</strong></div>
+    <div class="card metric"><small>ব্যাংকে আছে</small><strong id="bank" class="green">৳০</strong></div>
+    <div class="card metric"><small>হাতে নগদ</small><strong id="cash" class="green">৳০</strong></div>
+    <div class="card metric wide"><small>সর্বমোট অবশিষ্ট</small><strong id="total" class="green" style="font-size:29px">৳০</strong></div>
+  </div>
+
+  <div class="section">নতুন হিসাব যোগ করো</div>
+  <div class="actions">
+    <button class="action" onclick="showForm('income')"><span>＋</span>টাকা জমা</button>
+    <button class="action" onclick="showForm('expense')"><span>−</span>খরচ</button>
+    <button class="action" onclick="showForm('transfer')"><span>⇄</span>টাকা তোলা</button>
+  </div>
+
+  <section id="entry" class="card" style="margin-top:12px">
+    <div style="font-weight:750;margin-bottom:10px" id="formTitle">লেনদেনের ধরন বেছে নাও</div>
+    <form id="txForm">
+      <input type="hidden" id="kind">
+      <div class="row">
+        <label>তারিখ <input id="date" type="date" required></label>
+        <label>টাকার পরিমাণ (৳) <input id="amount" type="number" min="1" step="0.01" placeholder="যেমন ৫০০" required></label>
+      </div>
+      <div class="row">
+        <label id="categoryWrap">খরচের খাত
+          <select id="category"><option>বাজার</option><option>বাইক</option><option>বিদ্যুৎ বিল</option><option>গ্যাস/পানি</option><option>ওষুধ</option><option>যাতায়াত</option><option>পড়াশোনা</option><option>নিজের খরচ</option><option>বাসার অন্যান্য</option><option>অন্যান্য</option></select>
+        </label>
+        <label id="accountWrap">কোথায় জমা/কোন টাকা থেকে?
+          <select id="account"><option value="cash">হাতে নগদ</option><option value="bank">ব্যাংক</option></select>
+        </label>
+      </div>
+      <label>বিবরণ <input id="description" placeholder="যেমন আব্বু টাকা পাঠিয়েছেন / বাজার"></label>
+      <div class="toolbar"><button class="primary" type="submit">হিসাব সংরক্ষণ</button><button class="secondary" type="button" onclick="hideForm()">বন্ধ</button></div>
+      <div class="note">তারিখ আজকের দিন দিয়ে আগে থেকেই বসানো থাকবে। প্রয়োজন হলে তারিখ বদলাতে পারবে।</div>
+    </form>
+  </section>
+
+  <div class="section">লেনদেনের তালিকা</div>
+  <div class="card">
+    <label style="margin-bottom:10px">মাস অনুযায়ী দেখুন <input type="month" id="monthFilter"></label>
+    <div id="history"></div>
+  </div>
+
+  <div class="section">ডেটা সুরক্ষা</div>
+  <div class="card">
+    <div class="toolbar">
+      <button class="secondary" onclick="backup()">ব্যাকআপ ডাউনলোড</button>
+      <button class="secondary" onclick="document.getElementById('restoreFile').click()">ব্যাকআপ ফেরত আনুন</button>
+      <input class="hidden" id="restoreFile" type="file" accept="application/json" onchange="restore(event)">
+    </div>
+    <p class="note">হিসাব এই ফোনের ব্রাউজারে সেভ থাকবে। অ্যাপের ডেটা মুছে গেলে হারাতে পারে, তাই নিয়মিত ব্যাকআপ ডাউনলোড করে রাখবে।</p>
+  </div>
+  <footer>আমার হিসাব · ব্যক্তিগত ব্যবহারের জন্য</footer>
+</main>
+<script>
+const KEY='amar-hishab-v1';
+const initial=[]
+let items=JSON.parse(localStorage.getItem(KEY)||'null')||initial;
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function money(n){return '৳'+Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2})}
+function balances(){
+ let received=0,spent=0,bank=0,cash=0;
+ items.forEach(t=>{
+  if(t.kind==='income'){received+=t.amount;if(t.account==='bank')bank+=t.amount;else cash+=t.amount}
+  if(t.kind==='transfer'){bank-=t.amount;cash+=t.amount}
+  if(t.kind==='expense'){spent+=t.amount;if(t.account==='bank')bank-=t.amount;else cash-=t.amount}
+ });
+ return {received,spent,bank,cash,total:bank+cash};
+}
+function render(){
+ const b=balances();
+ for(const [id,val] of Object.entries({received:b.received,spent:b.spent,bank:b.bank,cash:b.cash,total:b.total}))document.getElementById(id).textContent=money(val);
+ const m=document.getElementById('monthFilter').value;
+ const list=[...items].filter(t=>!m||t.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ const h=document.getElementById('history');
+ if(!list.length){h.innerHTML='<div class="empty">এই মাসে কোনো লেনদেন নেই</div>';return}
+ h.innerHTML=list.map(t=>{
+  let label=t.kind==='income'?'টাকা জমা':t.kind==='transfer'?'ব্যাংক থেকে হাতে':'খরচ';
+  let sign=t.kind==='income'?'+':t.kind==='transfer'?'⇄':'−';
+  let detail=[t.category,t.description,t.account==='bank'?'ব্যাংক':'নগদ'].filter(Boolean).join(' · ');
+  return `<div class="tx"><div><b>${label}</b><small>${escapeHtml(t.date)} · ${escapeHtml(detail)}</small><button class="secondary" style="padding:4px 8px;margin-top:6px;font-size:11px" onclick="removeTx(${t.id})">মুছুন</button></div><div class="amt">${sign} ${money(t.amount)}</div></div>`;
+ }).join('');
+}
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function showForm(kind){
+ document.getElementById('kind').value=kind;
+ document.getElementById('entry').classList.remove('hidden');
+ document.getElementById('date').value=today();
+ document.getElementById('amount').value='';
+ document.getElementById('description').value='';
+ document.getElementById('categoryWrap').classList.toggle('hidden',kind!=='expense');
+ document.getElementById('accountWrap').classList.toggle('hidden',kind==='transfer');
+ document.getElementById('formTitle').textContent=kind==='income'?'টাকা জমার তথ্য':kind==='expense'?'খরচের তথ্য':'ব্যাংক থেকে টাকা তোলার তথ্য';
+ document.getElementById('description').placeholder=kind==='income'?'যেমন আব্বু টাকা পাঠিয়েছেন':kind==='expense'?'যেমন বাজার':'যেমন ATM থেকে তুলেছি';
+ document.getElementById('entry').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function hideForm(){document.getElementById('entry').classList.add('hidden')}
+document.getElementById('txForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const kind=document.getElementById('kind').value, amount=Number(document.getElementById('amount').value);
+ const account=kind==='transfer'?'cash':document.getElementById('account').value;
+ if(!kind||!amount||amount<=0)return;
+ if(kind==='transfer'&&amount>balances().bank){alert('ব্যাংকে পর্যাপ্ত টাকা নেই।');return}
+ if(kind==='expense'&&amount>(account==='bank'?balances().bank:balances().cash)){alert('নির্বাচিত জায়গায় পর্যাপ্ত টাকা নেই।');return}
+ items.push({id:Date.now(),date:document.getElementById('date').value,kind,amount,account,category:kind==='expense'?document.getElementById('category').value:'',description:document.getElementById('description').value.trim()});
+ save();hideForm();
+});
+function removeTx(id){if(confirm('এই লেনদেনটি মুছে ফেলবেন?')){items=items.filter(t=>t.id!==id);save()}}
+function backup(){
+ const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='amar-hishab-backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function restore(e){
+ const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const v=JSON.parse(r.result);if(!Array.isArray(v))throw 0;items=v;save();alert('ব্যাকআপ ফেরত আনা হয়েছে।')}catch{alert('ফাইলটি সঠিক ব্যাকআপ নয়।')}};
+ r.readAsText(f);
+}
+document.getElementById('monthFilter').addEventListener('change',render);
+document.getElementById('entry').classList.add('hidden');
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
